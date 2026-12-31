@@ -11,6 +11,8 @@ Hier die Adresse: https://xitusde.github.io/Kritzel/
 - **Mehrere Bilder laden** und im Menü eines auswählen
 - **Motiv wechseln:** nach links wischen für das vorherige, nach rechts für das nächste
 - **Größe anpassen** mit dem Regler oder mit zwei Fingern, dazu einpassen, drehen, spiegeln und Kontrast verstärken
+- **Freie Sicht:** Das Motiv nutzt immer den ganzen Bildschirm, die Menüs schweben nur darüber
+- **Automatisch einpassen:** Die App erkennt die äußersten Linien des Motivs und setzt es mittig auf den Bildschirm, auf Tablets mit rund 1,5 cm Rand
 - **Bildschirm sperren**, damit beim Abpausen nichts verrutscht
 - **Gemalte Symbole** und eine zeigende Hand statt langer Texte
 - **Vorgelesene Hinweise**, die sich abschalten lassen
@@ -35,7 +37,7 @@ Hier die Adresse: https://xitusde.github.io/Kritzel/
 1. Auf der Startseite „Loskritzeln“ antippen.
 2. Über „Bilder“ eigene Motive laden.
 3. Wischen, bis das richtige Bild da ist, und die Größe einstellen.
-4. „Sperren und abpausen“ antippen.
+4. „Abpausen“ antippen. Das sperrt den Bildschirm.
 5. Papier auflegen und mit wenig Druck nachzeichnen.
 6. Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten, bis es ganz wach ist.
 
@@ -62,7 +64,7 @@ Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt.
 | `fredoka-*.woff2` | Schriftart Fredoka |
 | `icon-*.png` | App-Symbole |
 
-**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-6` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
+**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-7` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
 
 **Aufnahmen austauschen:** Eine Datei mit derselben Nummer hochladen. Welcher Satz zu welcher Nummer gehört, steht in `index.html` in der Liste `SATZ`. Fehlt eine Aufnahme, spricht die deutsche Stimme des Geräts, falls eine vorhanden ist.
 
