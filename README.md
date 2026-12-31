@@ -1,4 +1,4 @@
-# Abpausen 🦄
+# Kritzel 🦄
 
 Eine Leuchttisch-App für Kinder: Bild aussuchen, Bildschirm sperren, Papier drauflegen und nachmalen. Einhorn Kritzel führt mit Sprechblasen und Stimme durch die App, damit auch Kinder zurechtkommen, die noch nicht lesen.
 
