@@ -1,6 +1,6 @@
 # Kritzel 🦄
 
-Eine Leuchttisch-App für Kinder: Bild aussuchen, Bildschirm sperren, Papier drauflegen und nachmalen. Einhorn Kritzel führt mit Sprechblasen und Stimme durch die App, damit auch Kinder zurechtkommen, die noch nicht lesen.
+Eine Leuchttisch-App für Kinder: Bild aussuchen, Bildschirm sperren, Papier drauflegen und nachmalen. Das Einhorn Kritzel führt mit Sprechblasen und Stimme durch die App, damit auch Kinder zurechtkommen, die noch nicht lesen.
 
 Die App läuft im Browser, lässt sich auf den Home-Bildschirm legen und funktioniert nach dem ersten Start auch offline.
 
@@ -32,11 +32,12 @@ Hier die Adresse: https://xitusde.github.io/Kritzel/
 
 ## So geht’s
 
-1. Über „Bilder“ eigene Motive laden.
-2. Wischen, bis das richtige Bild da ist, und die Größe einstellen.
-3. „Sperren und abpausen“ antippen.
-4. Papier auflegen und mit wenig Druck nachzeichnen.
-5. Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten.
+1. Auf der Startseite „Loskritzeln“ antippen.
+2. Über „Bilder“ eigene Motive laden.
+3. Wischen, bis das richtige Bild da ist, und die Größe einstellen.
+4. „Sperren und abpausen“ antippen.
+5. Papier auflegen und mit wenig Druck nachzeichnen.
+6. Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten.
 
 **Tipps für die Großen**
 
@@ -61,7 +62,7 @@ Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt.
 | `fredoka-*.woff2` | Schriftart Fredoka |
 | `icon-*.png` | App-Symbole |
 
-**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-4` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
+**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-5` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
 
 **Aufnahmen austauschen:** Eine Datei mit derselben Nummer hochladen. Welcher Satz zu welcher Nummer gehört, steht in `index.html` in der Liste `SATZ`. Fehlt eine Aufnahme, spricht die deutsche Stimme des Geräts, falls eine vorhanden ist.
 
@@ -75,4 +76,4 @@ Danach `http://localhost:8000` öffnen.
 
 ## Entstehung
 
-Ein privates Familienprojekt, entwickelt mit Unterstützung von Claude.
+Ein privates Familienprojekt von XitusDE in Zusammenarbeit mit Claude.
