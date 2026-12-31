@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Abpausen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abpausen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6fd0ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:Fredoka;src:url(fredoka-500.woff2) format("woff2");font-weight:500}@font-face{font-family:Fredoka;src:url(fredoka-600.woff2) format("woff2");font-weight:600}</style>
+<style>
+:root{--sky:#6fd0ff;--sun:#ffd43b;--sund:#f0b400;--pink:#e0296f;--pinkd:#a81650;--ink:#3a1a5c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;position:fixed;inset:0;background:#fff;color:var(--ink);font:500 16px/1.4 Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px}
+i[data-ic]{display:block;flex:none;width:40px;height:40px}
+.ic{width:100%;height:100%;stroke:#3a1a5c;stroke-width:2.4}
+.big{border-radius:22px;background:var(--pink);color:#fff;font-weight:600;box-shadow:0 6px 0 var(--pinkd);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--pinkd)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:absolute;inset:0;background:#fff;overflow:hidden;touch-action:none;cursor:grab}
+#pic{position:absolute;left:0;top:0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+#pic.kraft{filter:grayscale(1) contrast(1.9)}
+.bar{position:absolute;left:0;right:0;transition:opacity .15s;padding-left:max(14px,var(--l));padding-right:max(14px,var(--r))}
+.bar::after{content:"";position:absolute;left:0;right:0;height:17px;pointer-events:none}
+.pinch .bar{opacity:.12}
+.lock .bar{display:none!important}
+#top{top:0;background:var(--sky);display:flex;align-items:center;gap:12px;padding-top:calc(10px + var(--t));padding-bottom:4px}
+#top::after{top:calc(100% - 1px);background:radial-gradient(circle at 50% 0,var(--sky) 16px,#0000 16.6px) 50% 0/32px 17px repeat-x}
+#open{display:flex;align-items:center;gap:8px;min-height:48px;background:#fff;font-weight:600;font-size:18px;border-radius:24px;padding:0 18px 0 14px;box-shadow:0 4px 0 #2f9fd6}
+#open:active{transform:translateY(3px);box-shadow:0 1px 0 #2f9fd6}
+#info{flex:1;text-align:right;line-height:1.2}
+#name{margin:0;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pos{display:flex;justify-content:flex-end;align-items:center;gap:6px;height:20px;font-size:15px}
+#pos i{width:10px;height:10px;border-radius:50%;background:#fff}
+#open i{width:42px;height:42px}#open{min-height:54px;border-radius:27px}
+#ton{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #2f9fd6;display:grid;place-items:center}
+#ton[aria-pressed=true] .aus,#ton[aria-pressed=false] .an{display:none}
+#ton[aria-pressed=false]{color:#75688a}
+#pos i.on{width:26px;border-radius:5px;background:var(--pink)}
+</style>
+<div id="stage" aria-label="Zeichenfläche"><img id="pic" alt="" draggable="false"></div>
+<header id="top" class="bar">
+  <button id="open" aria-label="Bilder"><i data-ic="bilder"></i><span>Bilder</span></button>
+  <button id="ton" aria-label="Kritzel liest vor" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <div id="info"><h1 id="name">Abpausen</h1><div id="pos"></div></div>
+</header>
+
+<style>
+#bot{bottom:0;z-index:1;background:var(--sun);padding-top:6px;padding-bottom:calc(18px + var(--b))}
+#bot::after{bottom:calc(100% - 1px);background:radial-gradient(circle at 50% 100%,var(--sun) 16px,#0000 16.6px) 50% 100%/32px 17px repeat-x}
+#bot>div{position:relative;max-width:560px;margin-inline:auto}
+#bot>.pal{position:absolute;z-index:-1;right:max(6px,var(--r));bottom:calc(100% - 1px);width:112px;height:112px;overflow:hidden}
+.uni svg{width:100%;height:100%;overflow:visible;stroke:#3a1a5c;stroke-width:3;transform-origin:50% 100%}
+.uni .eye{animation:blink 4.5s infinite;transform-origin:60px 60px}
+.uni .arm{animation:wave 2.4s ease-in-out infinite;transform-origin:100px 122px}
+.pal>svg{animation:nod 3.6s ease-in-out infinite}
+.pal.hop>svg{animation:hop .5s ease-out}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@keyframes wave{50%{transform:rotate(-11deg)}}
+@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes hop{0%{transform:translateY(40px)}55%{transform:translateY(-6px) rotate(6deg)}100%{transform:none}}
+.hint{animation:hint 1.1s ease-in-out infinite}
+@keyframes hint{50%{transform:scale(1.04);filter:brightness(1.12)}}
+.size{display:flex;align-items:center;gap:10px}
+.size button{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--sund);display:grid;place-items:center;touch-action:none}
+#zoom{flex:1;height:48px;margin:0;background:none;-webkit-appearance:none;appearance:none}
+#zoom::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:#fff}
+#zoom::-moz-range-track{height:14px;border-radius:7px;background:#fff}
+#zoom::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:var(--pink);border:5px solid #fff;box-shadow:0 2px 5px #3a1a5c55}
+#zoom::-moz-range-thumb{width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:var(--pink);border:5px solid #fff;box-shadow:0 2px 5px #3a1a5c55}
+#pct{flex:none;width:3.4em;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:10px 12px!important}
+.tools button{display:grid;justify-items:center;gap:9px;padding:6px 0 4px;border-radius:20px;font-size:14px}
+.tools i{width:58px;height:58px;padding:6px;border-radius:20px;background:#fff;box-shadow:0 5px 0 var(--c);transition:transform .15s}
+.tools button:active i{transform:scale(.88) rotate(-8deg)}
+.tools button[aria-pressed=true] i{background:#ffd3e4;outline:4px solid var(--pink)}
+#fit{--c:#1b74dc}#rot{--c:#0f8a4b}#flip{--c:#d65200}#kraft{--c:#8238ec}
+#lock i{width:46px;height:46px}
+#lock{width:100%;min-height:66px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+@media(max-height:480px){#bot>div{max-width:none}#bot>.pal{width:76px;height:76px}#bot{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:12px;align-items:center;padding-top:0;padding-bottom:calc(10px + var(--b))}#bot>div{margin:0!important}.tools i{width:44px;height:44px;padding:4px}.tools button{gap:5px;font-size:13px;padding:2px 0 0}#lock i{width:34px;height:34px}#lock i:last-child{display:none}#lock{min-height:48px;font-size:15px;line-height:1.15;padding:0 10px;gap:6px}}
+</style>
+<footer id="bot" class="bar">
+  <button id="guide" class="pal uni" aria-label="Einhorn Kritzel: Tipp zeigen"></button>
+  <div class="size">
+    <button id="minus" aria-label="Kleiner"><i data-ic="klein"></i></button>
+    <input id="zoom" type="range" min="-230" max="300" step="1" value="0" aria-label="Größe">
+    <button id="plus" aria-label="Größer"><i data-ic="gross"></i></button>
+    <output id="pct" for="zoom">100 %</output>
+  </div>
+  <div class="tools">
+    <button id="fit"><i data-ic="fit"></i>Einpassen</button>
+    <button id="rot"><i data-ic="rot"></i>Drehen</button>
+    <button id="flip" aria-pressed="false"><i data-ic="flip"></i>Spiegeln</button>
+    <button id="kraft" aria-pressed="false"><i data-ic="kraft"></i>Kontrast</button>
+  </div>
+  <div><button id="lock" class="big"><i data-ic="malen"></i><span>Sperren und abpausen</span><i data-ic="schloss"></i></button></div>
+</footer>
+
+<style>
+#shield{position:absolute;inset:0;touch-action:none;z-index:5}
+#unlock{position:absolute;right:calc(10px + var(--r));top:calc(10px + var(--t));width:60px;height:60px;border-radius:50%;color:var(--pink);background:#fff;opacity:.6;touch-action:none;display:grid;place-items:center}
+#unlock.hold{opacity:1}
+#unlock svg,#unlock i{grid-area:1/1}#unlock i{width:36px;height:36px}
+#ring{width:60px;height:60px;transform:rotate(-90deg);stroke-width:5;color:var(--pink)}
+#ring circle{stroke-dasharray:157;stroke-dashoffset:157}
+#ring .bg{stroke:#ffe48a;stroke-dashoffset:0}
+#unlock.hold #arc{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s linear}
+#toast{position:absolute;z-index:9;right:calc(112px + var(--r));bottom:calc(var(--bh,250px) + 34px);width:max-content;max-width:min(320px,calc(100% - 126px));background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:10px 16px;display:flex;gap:10px;align-items:center;pointer-events:none;animation:pop .25s ease-out}
+#toast::after{content:"";position:absolute;right:-11px;bottom:13px;width:16px;height:16px;background:#fff;border:solid var(--ink);border-width:3px 3px 0 0;transform:rotate(45deg)}
+#toast .uni{display:none;flex:none;width:64px;height:64px}
+.lock #toast,#menu:not([hidden])~#toast{left:0;right:0;margin-inline:auto;bottom:calc(24px + var(--b));max-width:min(440px,calc(100% - 32px))}
+.lock #toast::after,#menu:not([hidden])~#toast::after{display:none}
+.lock #toast .uni,#menu:not([hidden])~#toast .uni{display:block}
+#toast button{color:var(--pink);font-weight:600;pointer-events:auto}
+#toast #again{flex:none;width:44px;height:44px;margin:-4px -8px -4px 0;border-radius:50%;background:#ffe3ee;display:grid;place-items:center}
+.lock #again,.stumm #again{display:none!important}
+.tongue{transform-origin:67px 95px}
+.talking .tongue{animation:bla .32s ease-in-out infinite}
+@keyframes bla{50%{transform:scaleY(.25)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+#hand{position:absolute;z-index:6;width:58px;height:72px;margin:-4px 0 0 -28px;pointer-events:none}
+#hand svg{width:100%;height:100%;stroke:#3a1a5c;stroke-width:3;filter:drop-shadow(0 3px 3px #3a1a5c44)}
+#hand.tap svg{animation:tapp 1.1s ease-in-out infinite}
+#hand.wisch svg{animation:wisch 2.2s ease-in-out infinite}
+#hand.zieh svg{animation:zieh 2.4s ease-in-out infinite}
+#hand.halt svg{animation:halt 2.4s ease-in-out infinite}
+@keyframes tapp{0%,100%{transform:translateY(22px)}50%{transform:none}}
+@keyframes wisch{0%{transform:translateX(-90px);opacity:0}20%{opacity:1}70%{transform:translateX(90px);opacity:1}100%{transform:translateX(90px);opacity:0}}
+@keyframes zieh{0%,100%{transform:translateX(-35px)}50%{transform:translateX(50px)}}
+@keyframes halt{0%,100%{transform:translateY(26px)}20%,85%{transform:none}}
+#party{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#party i{position:absolute;top:-24px;width:14px;height:20px;border-radius:4px;animation:fall 1.8s ease-in both}
+@keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
+#party .uni{position:absolute;left:50%;bottom:0;width:min(70vw,300px);height:min(70vw,300px);margin-left:calc(min(70vw,300px)/-2);animation:jump 2.6s ease-in-out both}
+@keyframes jump{0%,100%{transform:translateY(110%)}20%{transform:translateY(-14%) rotate(-7deg)}40%{transform:translateY(8%) rotate(6deg)}60%{transform:translateY(-14%) rotate(-5deg)}80%{transform:translateY(5%)}}
+@media(max-height:480px){#toast{right:calc(84px + var(--r))}}
+</style>
+<div id="shield" hidden>
+  <button id="unlock" aria-label="Zum Entsperren gedrückt halten">
+    <svg id="ring" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="25"/><circle id="arc" cx="28" cy="28" r="25"/></svg>
+    <i data-ic="schloss"></i>
+  </button>
+</div>
+
+<style>
+#menu{position:absolute;inset:0;z-index:7;background:#e3f6ff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 max(16px,var(--r)) calc(24px + var(--b)) max(16px,var(--l))}
+#menu>*{max-width:900px;margin-inline:auto}
+#menu>.mh{position:sticky;top:0;z-index:2;max-width:none;margin:0 calc(-1*max(16px,var(--r))) 34px calc(-1*max(16px,var(--l)));background:var(--sky);display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--t)) 16px 6px}
+.mh::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:17px;background:radial-gradient(circle at 50% 0,var(--sky) 16px,#0000 16.6px) 50% 0/32px 17px repeat-x}
+.mh h2{margin:0;font-size:30px;line-height:1.05;font-weight:600}
+#close{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #2f9fd6;display:grid;place-items:center}#close i{width:48px;height:48px}
+#add{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:84px;font-size:20px}#add i{width:64px;height:64px}
+.talk{display:flex;align-items:center;gap:14px;margin-top:22px}
+.talk .uni{flex:none;width:92px;height:92px}
+#note{position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px 14px}
+#note::before{content:"";position:absolute;left:-11px;top:calc(50% - 8px);width:16px;height:16px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;transform:rotate(45deg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 16px;padding:0;list-style:none}
+#grid li{position:relative;background:#fff;border-radius:22px;padding:8px 8px 10px;box-shadow:0 5px 0 var(--k);--k:#6fd0ff}
+#grid li:nth-child(4n+1){--k:#ff8db8}#grid li:nth-child(4n+2){--k:#ffd43b}#grid li:nth-child(4n+3){--k:#7ddc9f}
+.pick{display:block;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff}
+.pick[aria-current=true]{outline:5px solid var(--pink)}
+.pick img{display:block;width:100%;height:100%;object-fit:contain;padding:6px;pointer-events:none}
+.cap{font-size:15px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:8px}
+.del{position:absolute;right:-8px;top:-8px;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center}
+.del i{width:28px;height:28px}
+#comic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:28px}
+#comic button{aspect-ratio:3/4;border:3px solid var(--ink);border-radius:18px;background:#fff;display:grid;place-items:center;padding:4px}
+#comic i{width:100%;height:auto;aspect-ratio:1;max-width:120px}
+#comic button.an{background:#ffd3e4;animation:hint .8s ease-in-out infinite}
+details{margin-top:28px;background:var(--sun);border-radius:22px;padding:6px 20px}
+summary{font-weight:600;font-size:20px;min-height:48px;display:flex;align-items:center;cursor:pointer}
+#stimme h3{margin:8px 0 2px;font-size:18px;font-weight:600}#stimme p{margin:0 0 10px}
+#stimmen{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:16px}
+#stimmen button{background:#fff;border-radius:22px;padding:0 18px;box-shadow:0 4px 0 var(--sund)}
+#stimmen button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--pinkd)}
+details ul{margin:0 0 14px;padding-left:20px}details li{margin-bottom:6px}
+</style>
+<section id="menu" hidden aria-label="Meine Bilder">
+  <div class="mh"><h2>Meine Bilder</h2><button id="close" aria-label="Fertig"><i data-ic="ok"></i></button></div>
+  <div><button id="add" class="big"><i data-ic="plusbild"></i><span>Bilder hochladen</span></button><input id="file" type="file" accept="image/*" multiple hidden></div>
+  <div class="talk"><button id="lies" class="uni" aria-label="Kritzel vorlesen lassen"></button><p id="note"></p></div>
+  <ul id="grid"></ul>
+  <div id="comic" aria-label="So geht’s in Bildern"></div>
+  <details><summary>Für die Großen</summary><ul>
+    <li>Nach links wischen: vorheriges Motiv. Nach rechts wischen: nächstes Motiv.</li>
+    <li>Zwei Finger auf dem Bild: Größe ändern und verschieben. Am Computer: Mausrad und Umschalttaste + Ziehen.</li>
+    <li>Sperren, Papier auflegen und nachzeichnen. Weich aufdrücken schont das Display.</li>
+    <li>Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten.</li>
+    <li>Einhorn Kritzel antippen: Es verrät einen Tipp.</li>
+    <li>Der Lautsprecher oben schaltet das Vorlesen an und aus.</li>
+    <li>Displayhelligkeit ganz hochstellen, dann scheint das Motiv besser durch.</li>
+    <li>Gegen Systemgesten vom Rand: am iPhone und iPad „Geführter Zugriff“, bei Android „App anpinnen“ einschalten.</li>
+  </ul><div id="stimme" hidden><h3>Kritzels Stimme</h3><p>Tippe eine an, um sie anzuhören. Die letzte bleibt gespeichert.</p><div id="stimmen"></div></div></details>
+</section>
+<div id="hand" aria-hidden="true" hidden></div>
+<div id="party" aria-hidden="true"></div>
+<div id="toast" role="status" hidden><div class="uni" aria-hidden="true"></div><span></span><button hidden aria-label="Bild zurückholen"><i data-ic="zurueck"></i></button><button id="again" aria-label="Noch einmal vorlesen"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body,stage=$('stage'),pic=$('pic');
+const svg=s=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 300 300" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+s+'</svg>');
+const demo=[
+ ['Schmetterling','<path d="M150 105C120 40 40 25 30 75c-8 45 45 75 120 70C75 150 45 200 70 235c30 38 75-15 80-75M150 105c30-65 110-80 120-30 8 45-45 75-120 70 75 5 105 55 80 90-30 38-75-15-80-75"/><ellipse cx="150" cy="150" rx="10" ry="55"/><path d="M146 97c-4-30-18-42-32-46M154 97c4-30 18-42 32-46"/><circle cx="78" cy="88" r="17"/><circle cx="222" cy="88" r="17"/><circle cx="100" cy="205" r="12"/><circle cx="200" cy="205" r="12"/>'],
+ ['Fisch','<path d="M35 150c40-75 130-85 185-10l50-50c-12 40-12 80 0 120l-50-50c-55 75-145 65-185-10z"/><circle cx="85" cy="135" r="11"/><circle cx="87" cy="135" r="3" fill="#111"/><path d="M118 103c20 30 20 65 0 94M110 88c20-35 55-35 75-12M125 212c12 25 38 25 50 0M50 168c12 5 22 3 30-4M145 130c10 6 10 14 0 20M172 130c10 6 10 14 0 20M158 155c10 6 10 14 0 20"/>'],
+ ['Rakete','<path d="M150 25c45 40 55 105 40 170h-80c-15-65-5-130 40-170zM113 90h74M105 140c-35 20-45 50-42 85l47-30M195 140c35 20 45 50 42 85l-47-30M125 195l-5 20h60l-5-20M130 215c-12 25 5 35 20 60 15-25 32-35 20-60"/><circle cx="150" cy="125" r="20"/><circle cx="150" cy="125" r="11"/><path d="M45 60v20M35 70h20M250 45v20M240 55h20"/>']
+].map((d,i)=>({id:'demo'+i,name:'Beispiel: '+d[0],url:svg(d[1]),demo:1}));
+
+/* Speicher: IndexedDB im Browser dieses Geräts */
+let dbp=null,saved=true;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('abpausen',1);r.onupgradeneeded=()=>r.result.createObjectStore('bilder',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const run=async(mode,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('bilder',mode),q=f(t.objectStore('bilder'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const put=async m=>{if(m.demo)return;try{await run('readwrite',s=>s.put({id:m.id,name:m.name,blob:m.blob,t:m.t}))}catch(e){saved=false}};
+const remember=()=>{try{localStorage.setItem('abpausen-id',cur().id)}catch(e){}};
+
+/* Kritzel, das Einhorn */
+const UNI='<svg viewBox="0 0 120 120" aria-hidden="true"><g><circle cx="24" cy="50" r="13" fill="#ff8db8"/><circle cx="18" cy="70" r="14" fill="#b98cff"/><circle cx="24" cy="91" r="14" fill="#6fd0ff"/><circle cx="95" cy="50" r="13" fill="#ffd43b"/><circle cx="101" cy="70" r="13" fill="#7ddc9f"/><circle cx="95" cy="90" r="13" fill="#ff8db8"/></g>'
++'<path d="M34 124c0-16 8-24 26-24s26 8 26 24z" fill="#fff"/><path d="M34 42c-8-8-9-18-6-25 9 2 16 8 18 17zM86 42c8-8 9-18 6-25-9 2-16 8-18 17z" fill="#fff"/><path d="M34 33c-3-4-3-7-2-10 3 1 6 4 8 7zM86 33c3-4 3-7 2-10-3 1-6 4-8 7z" fill="#ff8db8" stroke="none"/>'
++'<path d="M60 28c22 0 34 14 33 33-1 25-15 44-33 44S28 86 27 61c-1-19 11-33 33-33z" fill="#fff"/>'
++'<path d="M60 0l11 33H49z" fill="#ffd43b"/><path d="M55 15l9 3M52 24l15 4" stroke-width="2.5"/>'
++'<path d="M60 47c-5-3-6-7-5-11-5 9-14 10-18 6 1-9 9-15 22-15 14 0 24 5 26 15-6 3-12 1-15-4 0 5-4 9-10 9z" fill="#ff8db8"/><path d="M61 46c-3-5-2-11 1-18 13 0 21 5 23 14-6 3-12 1-15-4 0 5-3 8-9 8z" fill="#b98cff"/>'
++'<g class="eye"><ellipse cx="45" cy="61" rx="9" ry="10.5" fill="#fff"/><ellipse cx="75" cy="61" rx="11" ry="12.5" fill="#fff"/><g fill="#3a1a5c" stroke="none"><circle cx="48" cy="63" r="5.5"/><circle cx="72" cy="63" r="6.5"/></g><g fill="#fff" stroke="none"><circle cx="50" cy="60.500" r="2"/><circle cx="74.500" cy="60" r="2.300"/></g></g>'
++'<path d="M60 74c15 0 25 6 25 16S74 107 60 107 35 100 35 90s10-16 25-16z" fill="#ffd3e4"/><path d="M50 83v2M70 83v2" stroke-width="5"/><path class="tongue" d="M61 95.500c0 11 13 11 12-1.500z" fill="#e0296f" stroke-width="2.500"/><path d="M46 92c7 6 21 6 29 0"/>'
++'<g class="arm"><path d="M91 98L111 47l9 3.500-20 51z" fill="#19b8c9"/><path d="M111 47l8-13 1 16.500z" fill="#ffe3b8"/><path d="M116.500 39l2.500-5 .4 6z" fill="#19b8c9" stroke-width="2"/><path d="M84 126c-2-14 0-24 6-29 7-5 17-1 18 7 1 7-2 14-3 22z" fill="#fff"/><path d="M87 101c1-7 8-10 14-8 6 2 8 7 7 13-7-4-14-6-21-5z" fill="#b98cff"/></g>'
++'<path d="M8 126c-1-9 2-16 11-16s13 7 12 16z" fill="#b98cff"/></svg>';
+document.querySelectorAll('.uni').forEach(e=>e.innerHTML=UNI);
+const fl=(x,y,q,c='#ff8db8')=>[0,1,2,3,4].map(n=>`<circle cx="${x+Math.sin(n*1.2566)*q*.58}" cy="${y-Math.cos(n*1.2566)*q*.58}" r="${q*.42}" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${q*.34}" fill="#ffd43b"/>`;
+const foto='<rect x="13" y="5" width="29" height="28" rx="5" fill="#ffd43b" transform="rotate(9 27 19)"/><rect x="4" y="11" width="35" height="31" rx="5" fill="#fff"/><path d="M9 16h25v21H9z" fill="#9fe0ff"/><path d="M9 37l8-11 7 7 4-4 6 8z" fill="#7ddc9f"/><circle cx="28" cy="22" r="3" fill="#ffd43b"/>';
+const fisch='<path d="M3 24c3-8 11-8 15-1l4-5v12l-4-5c-4 7-12 7-15-1z"/><circle cx="8" cy="22.500" r="1" fill="#3a1a5c"/>',stern=(q)=>`<path d="M0-10l3 6.500 7 .8-5.200 4.800L6.200 9 0 5.500-6.200 9l1.400-6.900L-10-2.700l7-.8z" transform="${q}"/>`;
+const stift='<path d="M24 34l15-19 6 5-15 19-8 3z" fill="#19b8c9"/><path d="M24 34l6 5-8 3z" fill="#ffe3b8"/>';
+const finger='<path d="M18 30V9a5 5 0 0 1 10 0v15c2-2 7-2 8 1 3-1 7 0 7 4v11c0 10-6 17-15 17-7 0-11-3-14-9L6 36c-2-4 3-8 7-5z" fill="#ffe0c2"/><path d="M28 24v6M36 26v5"/>';
+const IC={bilder:foto,plusbild:foto+'<circle cx="37" cy="36" r="9.500" fill="#2fb865"/><path d="M37 31v10M32 36h10" stroke="#fff" stroke-width="3.500"/>',
+ok:'<circle cx="24" cy="24" r="20" fill="#2fb865"/><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="5.500"/>',
+klein:fl(24,24,10),gross:fl(24,25,22),
+fit:'<path d="M4 14V4h10M34 4h10v10M44 34v10H34M14 44H4V34" stroke="#1b74dc" stroke-width="4"/>'+fl(24,25,15),
+rot:'<g transform="rotate(16 24 30)"><rect x="11" y="18" width="25" height="24" rx="4" fill="#9fe0ff"/>'+fl(23.5,30.5,9)+'</g><path d="M5 19C9 7 24 2 37 9M39 2v9h-9" stroke="#0f8a4b" stroke-width="4"/>',
+flip:'<g fill="#ff8a3d">'+fisch+'</g><g fill="#ffd9bd" transform="matrix(-1 0 0 1 48 0)">'+fisch+'</g><path d="M24 5v38" stroke="#d65200" stroke-width="3" stroke-dasharray="3 6"/>',
+kraft:'<g stroke="#c9bfd6" fill="#fff">'+stern('translate(13 15) scale(.95)')+'</g><g fill="#ffd43b" stroke="#22103a" stroke-width="3.500">'+stern('translate(31 30) scale(1.35)')+'</g>',
+malen:'<path d="M7 5h27a4 4 0 0 1 4 4v31a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#fff"/>'+fl(18,20,12,'#fff')+'<path d="M18 31v8"/>'+stift,
+schloss:'<path d="M14 22v-7a10 10 0 0 1 20 0v7" stroke-width="4"/><rect x="7" y="21" width="34" height="24" rx="8" fill="#ffd43b"/><path d="M14 31c1.500 2.500 5 2.500 6.500 0M27.500 31c1.500 2.500 5 2.500 6.500 0M21.500 38c1.500 1.500 3.500 1.500 5 0"/>',
+muell:'<path d="M10 15h28l-3 28H13z" fill="#6fd0ff"/><path d="M6 13h36M18 12V6h12v6M20 22l1 14M28 22l-1 14" stroke-width="3"/>',
+zurueck:'<circle cx="24" cy="24" r="20" fill="#2fb865"/><path d="M17 13l-6 7 7 6M12 20h14a7 7 0 0 1 0 15h-7" stroke="#fff" stroke-width="4"/>',
+wisch:'<rect x="4" y="3" width="40" height="27" rx="5" fill="#9fe0ff"/>'+fl(24,13,9)+'<path d="M13 17H7l3-3M7 17l3 3M35 17h6l-3-3M41 17l-3 3" stroke-width="2.200"/><g transform="translate(14 21) scale(.44)" stroke-width="5">'+finger+'</g>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${IC[n]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
+$('hand').innerHTML='<svg viewBox="0 0 48 60">'+finger+'</svg>';
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+let own=[],i=0,locked=false,frozen=false,W=innerWidth,H=innerHeight;
+const list=()=>own.length?own:demo,cur=()=>list()[i];
+
+/* t: k=Größe, x/y=Versatz zur Mitte, r=Drehung, f=gespiegelt, c=Kontrast, a=automatisch eingepasst */
+const area=()=>{const a=$('top').offsetHeight,b=$('bot').offsetHeight;return{h:Math.max(80,H-a-b-60),w:W-24,y:(a-b)/2}};
+let bh=0;const fitK=m=>{const a=area(),q=m.t.r%180;return Math.min(a.w/(q?m.h:m.w),a.h/(q?m.w:m.h))};
+let drag=0;
+const draw=()=>{const m=cur();if(!m||!m.w)return;const t=m.t;
+ if(!locked){const q=$('bot').offsetHeight;if(q!==bh)B.style.setProperty('--bh',(bh=q)+'px');m.fit=fitK(m);if(t.a){t.k=m.fit;t.x=0;t.y=area().y}}
+ pic.style.width=m.w*t.k+'px';pic.style.height=m.h*t.k+'px';
+ pic.style.transform=`translate(${W/2+t.x+drag}px,${H/2+t.y}px) translate(-50%,-50%) rotate(${t.r}deg) scaleX(${t.f?-1:1})`;
+ pic.className=t.c?'kraft':'';
+ const p=t.k/m.fit*100;$('zoom').value=Math.log2(p/100)*100;$('pct').textContent=Math.round(p)+' %';$('zoom').setAttribute('aria-valuetext',Math.round(p)+' Prozent');
+ $('flip').setAttribute('aria-pressed',!!t.f);$('kraft').setAttribute('aria-pressed',!!t.c)};
+const dots=n=>{const o=$('pos'),t=(i+1)+' von '+n;o.setAttribute('role','img');o.setAttribute('aria-label',t);if(n>9)o.textContent=t;else o.replaceChildren(...Array.from({length:n},(_,j)=>{const e=document.createElement('i');if(j===i)e.className='on';return e}))};
+let seq=0;
+const show=async n=>{const L=list(),my=++seq;i=(n+L.length)%L.length;const m=cur();
+ m.t=m.t||{k:1,x:0,y:0,r:0,f:0,c:0,a:1};
+ if(!m.w){const im=new Image();im.src=m.url;try{await im.decode()}catch(e){}m.w=im.naturalWidth||600;m.h=im.naturalHeight||600}
+ if(my!==seq)return;
+ pic.src=m.url;pic.alt=m.name;$('name').textContent=m.name;dots(L.length);drag=0;draw();remember()};
+let sv;const save=()=>{const m=cur();clearTimeout(sv);sv=setTimeout(()=>put(m),300)};
+
+/* Motivwechsel mit kurzer Bewegung */
+const slide=async(step,dir)=>{if(list().length<2){drag=0;draw();return}
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!calm){pic.style.transition='transform .14s ease-in';drag=dir*W;draw();await new Promise(r=>setTimeout(r,140));pic.style.transition=''}
+ await show(i+step);hop();did(0);if(calm)return;
+ drag=-dir*W*.6;draw();pic.getBoundingClientRect();pic.style.transition='transform .18s ease-out';drag=0;draw();setTimeout(()=>pic.style.transition='',190)};
+
+/* Größe ändern um einen Punkt (px,py relativ zur Bildschirmmitte) */
+const scale=(k,px,py)=>{const m=cur(),t=m.t;k=Math.min(m.fit*8,Math.max(m.fit*.2,k));if(px==null){px=t.x;py=t.y}const q=k/t.k;t.x=px+(t.x-px)*q;t.y=py+(t.y-py)*q;t.k=k;t.a=0;draw();save();did(1)};
+
+/* Gesten */
+const P=new Map();let g=null,two=false;
+const pair=()=>{const[a,b]=[...P.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-W/2,y:(a.y+b.y)/2-H/2}};
+stage.addEventListener('pointerdown',e=>{if(locked||e.button>0)return;try{stage.setPointerCapture(e.pointerId)}catch(x){}
+ P.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
+ if(P.size===1)two=false;
+ if(P.size===2){two=true;drag=0;g=pair();B.classList.add('pinch')}});
+stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||locked)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;const t=cur().t;if(!t)return;
+ if(P.size===2){const n=pair();t.x+=n.x-g.x;t.y+=n.y-g.y;scale(t.k*n.d/g.d,n.x,n.y);g=n}
+ else if(P.size===1&&!two){if(e.shiftKey){two=true;return}drag=p.x-p.x0;draw()}
+ else if(P.size===1&&e.shiftKey){t.x+=dx;t.y+=dy;t.a=0;draw();save()}});
+const up=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);
+ if(P.size<2)B.classList.remove('pinch');else g=pair();
+ if(locked||two||P.size)return;
+ const dx=p.x-p.x0,dy=p.y-p.y0;
+ /* links = vorheriges Motiv, rechts = nächstes Motiv */
+ if(e.type==='pointerup'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2)slide(dx<0?-1:1,dx<0?-1:1);
+ else{drag=0;draw()}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();if(!locked)scale(cur().t.k*Math.exp(-e.deltaY*.0015),e.clientX-W/2,e.clientY-H/2)},{passive:false});
+
+/* Regler und Werkzeuge */
+$('zoom').addEventListener('input',e=>scale(cur().fit*2**(e.target.value/100)));
+for(const[id,s]of[['minus',-1],['plus',1]]){let a,b;const step=()=>{const m=cur();scale(m.fit*(Math.round(m.t.k/m.fit*100)+s)/100)},stop=()=>{clearTimeout(a);clearInterval(b)};
+ $(id).addEventListener('pointerdown',()=>{stop();step();a=setTimeout(()=>b=setInterval(step,45),350)});
+ for(const x of['pointerup','pointerleave','pointercancel'])$(id).addEventListener(x,stop);
+ $(id).addEventListener('click',e=>{if(!e.detail)step()})}
+$('fit').onclick=()=>{cur().t.a=1;draw();save()};
+$('rot').onclick=()=>{const t=cur().t;t.r=(t.r+90)%360;draw();save()};
+$('flip').onclick=()=>{cur().t.f^=1;draw();save()};
+$('kraft').onclick=()=>{cur().t.c^=1;draw();save()};
+
+/* Meldungen */
+/* Vorlesen: Claude-Stimme, sonst die deutsche Stimme des Geräts */
+let tts=null,loud=true,pend='',said='',job=0,busy=false,limit;
+try{loud=localStorage.getItem('abpausen-ton')!=='0'}catch(e){}
+const synth=window.speechSynthesis||null,deAll=()=>(synth?.getVoices()||[]).filter(v=>/^de/i.test(v.lang));
+/* Bekannte deutsche Frauenstimmen, beste zuerst */
+const FRAU=[/petra/i,/anna/i,/helena/i,/katja|seraphina|amala|leni|ingrid|louisa|gisela|elke|tanja|maja|klarissa/i,/marlene|vicki/i,/google deutsch/i,/hedda/i,/nfh/i,/female|weiblich/i,/sandy|shelley|flo\b/i];
+const frau=()=>{const a=deAll();for(const f of FRAU){const v=a.find(v=>f.test(v.name));if(v)return v}};
+let wahl='';try{wahl=localStorage.getItem('abpausen-stimme2')||''}catch(e){}
+const deVoice=()=>deAll().find(v=>'d:'+v.voiceURI===wahl)||frau()||deAll()[0];
+/* Standard ist Claude 2 (glassy), ohne Claude die Frauenstimme des Geräts */
+const claudeVoice=()=>!tts?null:wahl[0]==='c'?wahl.slice(2):deAll().some(v=>'d:'+v.voiceURI===wahl)?null:'glassy';
+/* Eigene Aufnahmen: Dateien 01.mp3 bis 32.mp3 (oder .m4a) neben dieser Seite. Fehlt eine, spricht die Stimme des Geräts. */
+const SATZ=[
+"Hallo, ich bin Kritzel! Wisch mal übers Bild, dann kommt ein anderes.",
+"Juhu! Schieb den rosa Punkt! Damit machst du das Bild größer oder kleiner.",
+"Hier oben, bei den Fotos, kannst du deine eigenen Bilder reinholen.",
+"Alles fertig? Drück unten den großen rosa Knopf. Dann hält das Bild still!",
+"Hier wohnen deine Bilder! Drei Beispiele habe ich dir gemalt. Sie machen Platz, sobald du eigene hochlädst.",
+"Welches malen wir? Tipp eins an! Die Bilder bleiben nur auf diesem Gerät.",
+"Zuerst holst du dir ein Bild. Drück auf den großen rosa Knopf mit dem Plus.",
+"Dann wischst du, bis dein Lieblingsbild da ist.",
+"Jetzt drückst du auf das Schloss. Dann schläft das Bild und wackelt nicht mehr.",
+"Papier drauflegen und mit dem Stift alles nachmalen!",
+"Passt genau!",
+"Huiii, ich drehe das Bild!",
+"Andersrum, wie im Spiegel!",
+"Jetzt sind die Linien dicker zu sehen!",
+"Mit zwei Fingern kannst du das Bild schieben und größer ziehen.",
+"Der grüne Pfeil stellt das Bild auf die Seite. Mir wird davon schwindelig!",
+"Der Knopf mit den Fischen dreht das Bild um. Dann schaut es in die andere Richtung.",
+"Siehst du die Linien schlecht? Drück auf die Sterne!",
+"Weg damit! Wisch nach rechts, dann kommt das nächste Bild.",
+"Drück nicht zu fest auf. Displays sind kitzelig!",
+"Bild zu groß geworden? Die Blume im Rahmen macht es wieder passend.",
+"Pssst, das Bild schläft jetzt! Papier drauf und los. Zum Aufwecken das Schloss oben gedrückt halten.",
+"Super gemacht!",
+"Wow, das ist einhornstark!",
+"Das muss an den Kühlschrank!",
+"Du malst ja besser als ich!",
+"Hallo, ich bin Kritzel! Wollen wir zusammen malen?",
+"Hallo! Jetzt lese ich dir wieder vor.",
+"Bild gelöscht",
+"Dieser Browser speichert nichts dauerhaft. Die Bilder sind weg, sobald du die Seite schließt.",
+"Eine Datei ließ sich nicht als Bild öffnen. Nimm am besten JPG oder PNG.",
+"Ein paar Dateien ließen sich nicht als Bild öffnen. Nimm am besten JPG oder PNG."
+];
+const lade={};let ctx=null,quelle=null,eigene=false;
+const klang=n=>lade[n]||(lade[n]=(async()=>{for(const e of['mp3','m4a'])try{const q=await fetch(n+'.'+e);if(q.ok)return await q.arrayBuffer()}catch(x){}return null})());
+const nummer=t=>{const n=SATZ.indexOf(t);return n<0?'':String(n+1).padStart(2,'0')};
+const welche=()=>!eigene||wahl[0]==='c'||deAll().some(v=>'d:'+v.voiceURI===wahl)?null:'eigene';
+const ruhe=()=>{try{quelle?.stop()}catch(e){}quelle=null};
+/* true, sobald die Aufnahme läuft; false, wenn es für den Satz keine gibt */
+const band=async(t,my)=>{try{const n=nummer(t);if(!n)return false;
+ if(!ctx){try{navigator.audioSession.type='playback'}catch(e){}ctx=new(window.AudioContext||window.webkitAudioContext)()}
+ const an=ctx.state==='running'?null:ctx.resume(),d=await klang(n);await an;if(my!==job)return true;if(!d)return false;
+ const roh=d.slice(0),b=await new Promise((ok,no)=>ctx.decodeAudioData(roh,ok,no));if(my!==job)return true;
+ ruhe();const q=quelle=ctx.createBufferSource();q.buffer=b;q.connect(ctx.destination);q.onended=()=>{if(my===job)mouth(false)};q.start();return true}catch(e){return false}};
+const canTalk=()=>eigene||!!tts||!!deVoice();
+const mouth=on=>{busy=on;B.classList.toggle('talking',on);clearTimeout(limit);if(on)limit=setTimeout(()=>mouth(false),25000)};
+const tonUI=()=>{$('ton').hidden=!canTalk();$('ton').setAttribute('aria-pressed',loud);B.classList.toggle('stumm',!loud||!canTalk());stimmen()};
+const stimmen=()=>{const L=[...(eigene?[['m:eigene','Eigene Aufnahme']]:[]),...deAll().map(v=>['d:'+v.voiceURI,v.name.replace(/^Microsoft | - German.*| Online.*|\(Deutsch.*$/g,'').trim()+(v.voiceURI===frau()?.voiceURI?' (Frau)':'')]),...(tts?['airy','glassy','rounded','buttery'].map((v,n)=>['c:'+v,'Claude '+(n+1)]):[])];
+ const c=claudeVoice(),d=deVoice(),now=welche()?'m:'+welche():c?'c:'+c:d?'d:'+d.voiceURI:'';$('stimme').hidden=!L.length;
+ $('stimmen').replaceChildren(...L.map(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',id===now);b.onclick=()=>{wahl=id;loud=true;try{localStorage.setItem('abpausen-stimme2',id);localStorage.setItem('abpausen-ton','1')}catch(e){}tonUI();say('Hallo, ich bin Kritzel! Wollen wir zusammen malen?')};return b}))};
+const hush=()=>{job++;ruhe();pend='';mouth(false);try{tts?.stop()}catch(e){}try{synth?.cancel()}catch(e){}};
+const device=(t,my,again)=>{const v=deVoice();if(!v){mouth(false);return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=1.15;u.rate=.95;u.onend=()=>{if(my===job)mouth(false)};u.onerror=e=>{if(my!==job)return;if(tts&&!again&&!/cancel|interrupt/.test(e.error||''))claude(t,my,'glassy',true);else mouth(false)};synth.cancel();synth.speak(u)};
+const say=async t=>{t=t.replace(/[„“]/g,'');said=t;if(!loud)return;
+ if(!canTalk()||navigator.userActivation&&!navigator.userActivation.hasBeenActive){pend=t;return}
+ pend='';const my=++job;mouth(true);
+ ruhe();try{synth?.cancel()}catch(e){}
+ const k=welche();if(k&&await band(t,my,k))return;if(my!==job)return;
+ const c=claudeVoice();if(c)claude(t,my,c);else{try{tts?.stop()}catch(e){}device(t,my)}};
+const claude=async(t,my,voice,again)=>{try{synth?.cancel()}catch(e){}
+ const t0=Date.now();try{await tts.speak(t,{language:'de',voice});if(my===job)mouth(false)}
+ catch(e){if(my!==job)return;if(!again&&Date.now()-t0<4000&&!/stop|busy|replac|interrupt|cancel/i.test(e?.code||''))device(t,my,true);else mouth(false)}};
+const wakeVoice=()=>setTimeout(()=>{if(pend)say(pend)},0);
+for(const x of['pointerup','keyup'])addEventListener(x,wakeVoice);
+synth?.addEventListener?.('voiceschanged',()=>{tonUI();if(pend)say(pend)});
+(async()=>{try{tts=await window.claude?.use('tts')||null}catch(e){}tonUI();if(pend)say(pend)})();
+tonUI();
+Promise.all(SATZ.map((t,n)=>klang(String(n+1).padStart(2,'0')))).then(a=>{eigene=a.some(Boolean);tonUI();if(pend)say(pend)});
+$('ton').onclick=()=>{loud=!loud;try{localStorage.setItem('abpausen-ton',loud?'1':'0')}catch(e){}tonUI();if(!loud){hush();return}
+ if($('toast').hidden)toast('Hallo! Jetzt lese ich dir wieder vor.');else say(said)};
+$('again').onclick=()=>say(said);
+$('lies').onclick=()=>say($('note').textContent);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+/* Die Sprechblase bleibt stehen, bis Kritzel ausgeredet hat */
+const fade=()=>{if(busy)tt=setTimeout(fade,400);else{$('toast').hidden=true;if(locked)point()}};
+let tt;const toast=(s,undo,ms=4500,read=true)=>{if(read)say(s);const T=$('toast'),b=T.querySelector('button');T.querySelector('span').textContent=s;b.hidden=!undo;b.onclick=()=>{T.hidden=true;undo()};T.hidden=true;T.offsetWidth;T.hidden=false;clearTimeout(tt);if(ms)tt=setTimeout(fade,ms)};
+const hop=()=>{const g=$('guide');g.classList.remove('hop');g.offsetWidth;g.classList.add('hop')};
+$('guide').addEventListener('animationend',e=>{if(e.animationName==='hop')$('guide').classList.remove('hop')});
+/* Führung beim ersten Start: jeder Schritt geht weiter, sobald er ausprobiert wurde */
+const TOUR=[['Hallo, ich bin Kritzel! Wisch mal übers Bild, dann kommt ein anderes.'],['Juhu! Schieb den rosa Punkt! Damit machst du das Bild größer oder kleiner.','zoom'],['Hier oben, bei den Fotos, kannst du deine eigenen Bilder reinholen.','open'],['Alles fertig? Drück unten den großen rosa Knopf. Dann hält das Bild still!','lock']];
+const TIPS=['Mit zwei Fingern kannst du das Bild schieben und größer ziehen.','Der grüne Pfeil stellt das Bild auf die Seite. Mir wird davon schwindelig!','Der Knopf mit den Fischen dreht das Bild um. Dann schaut es in die andere Richtung.','Siehst du die Linien schlecht? Drück auf die Sterne!','Weg damit! Wisch nach rechts, dann kommt das nächste Bild.','Drück nicht zu fest auf. Displays sind kitzelig!','Bild zu groß geworden? Die Blume im Rahmen macht es wieder passend.'];
+let step=-1,tip=0,zeig=null;
+const place=()=>{const h=$('hand');h.hidden=!zeig;if(!zeig)return;const q=$(zeig[0]).getBoundingClientRect(),st=zeig[0]==='stage';h.className=zeig[1];h.style.left=q.left+q.width/2+'px';h.style.top=(st?H*.36:Math.min(q.top+q.height*.55,H-76))+'px'};
+const point=(id,how)=>{zeig=id?[id,how]:null;place()};
+/* Bildergeschichte: antippen, dann liest Kritzel vor */
+const COMIC=[['plusbild','Zuerst holst du dir ein Bild. Drück auf den großen rosa Knopf mit dem Plus.'],['wisch','Dann wischst du, bis dein Lieblingsbild da ist.'],['schloss','Jetzt drückst du auf das Schloss. Dann schläft das Bild und wackelt nicht mehr.'],['malen','Papier drauflegen und mit dem Stift alles nachmalen!']];
+$('comic').innerHTML=COMIC.map(([n,t])=>`<button aria-label="${t}"><i>${ic(n)}</i></button>`).join('');
+[...$('comic').children].forEach((b,n)=>b.onclick=()=>{[...$('comic').children].forEach(e=>e.classList.toggle('an',e===b));$('note').textContent=COMIC[n][1];say(COMIC[n][1]);clearTimeout(b.t);b.t=setTimeout(function w(){if(busy)b.t=setTimeout(w,300);else b.classList.remove('an')},2500)});
+/* Werkzeuge sagen beim ersten Mal, was sie tun */
+const WORT={fit:'Passt genau!',rot:'Huiii, ich drehe das Bild!',flip:'Andersrum, wie im Spiegel!',kraft:'Jetzt sind die Linien dicker zu sehen!'};
+for(const id in WORT)$(id).addEventListener('click',()=>{if(step<0&&WORT[id]){toast(WORT[id],null,2500);hop()}WORT[id]=''});
+const unhint=()=>{point();document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))};
+const tour=n=>{unhint();step=n;const q=TOUR[n];if(!q){step=-1;$('toast').hidden=true;try{localStorage.setItem('abpausen-tour','1')}catch(e){}return}point(q[1]||'stage',['wisch','zieh','tap','tap'][n]);if(q[1])$(q[1]).classList.add('hint');toast(q[0],null,0);hop()};
+let td;const did=n=>{if(step!==n)return;clearTimeout(td);td=setTimeout(function w(){if(step===n&&busy&&!locked){td=setTimeout(w,300);return}if(step===n&&!locked&&$('menu').hidden)tour(n+1)},700)};
+$('guide').onclick=()=>{if(step>=0){tour(step+1);return}toast(TIPS[tip++%TIPS.length],null,6500);hop()};
+
+/* Sperre */
+let wake=null,fz,since=0;
+/* Konfetti, wenn mindestens 20 Sekunden abgepaust wurde */
+const LOB=['Super gemacht!','Wow, das ist einhornstark!','Das muss an den Kühlschrank!','Du malst ja besser als ich!'];let lob=Math.floor(Math.random()*4);
+const party=()=>{const c=['#e0296f','#ffd43b','#1b74dc','#0f8a4b','#8238ec','#ff8a3d'];$('party').replaceChildren(...Array.from({length:36},(_,j)=>{const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${c[j%6]};animation-delay:${Math.random()*.6}s`;return e}));const u=document.createElement('div');u.className='uni';u.innerHTML=UNI;$('party').append(u);setTimeout(()=>$('party').replaceChildren(),2600);unhint();toast(LOB[lob++%LOB.length])};
+const awake=async()=>{try{wake=await navigator.wakeLock.request('screen');return true}catch(e){return false}};
+const lock=async()=>{tour(99);P.clear();drag=0;B.classList.remove('pinch');cur().t.a=0;draw();
+ locked=true;frozen=false;since=Date.now();B.classList.add('lock');$('shield').hidden=false;
+ toast('Pssst, das Bild schläft jetzt! Papier drauf und los. Zum Aufwecken das Schloss oben gedrückt halten.');
+ point('unlock','halt');
+ const w=awake();
+ try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock(screen.orientation.type)}catch(e){}
+ clearTimeout(fz);fz=setTimeout(()=>frozen=locked,700);
+ if(!await w&&locked)toast('Papier drauf und los! Zum Aufwecken das Schloss oben gedrückt halten. Tipp für die Großen: Die automatische Displaysperre am Gerät länger einstellen, hier geht das Display sonst von selbst aus.',null,8000,false)};
+const unlock=()=>{hush();point();locked=frozen=false;clearTimeout(fz);endHold();B.classList.remove('lock');$('shield').hidden=true;$('toast').hidden=true;
+ if(wake){wake.release().catch(()=>{});wake=null}
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ W=innerWidth;H=innerHeight;draw();save();if(Date.now()-since>20000)party()};
+$('lock').onclick=lock;
+document.addEventListener('visibilitychange',()=>{if(locked&&!document.hidden)awake()});
+const U=$('unlock'),down=new Set();let hold=null;
+const endHold=()=>{clearTimeout(hold);hold=null;U.classList.remove('hold')};
+/* Handballen auf dem Display bricht das Entsperren ab: nur ein einzelner Finger zählt */
+$('shield').addEventListener('pointerdown',e=>{e.preventDefault();down.add(e.pointerId);
+ if(down.size===1&&U.contains(e.target)){U.classList.add('hold');hold=setTimeout(()=>{down.clear();unlock()},1500)}else endHold()});
+for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{down.delete(e.pointerId);endHold()});
+addEventListener('pointermove',e=>{if(!hold)return;const r=U.getBoundingClientRect();if(e.clientX<r.left-20||e.clientX>r.right+20||e.clientY<r.top-20||e.clientY>r.bottom+20)endHold()});
+U.addEventListener('click',e=>{if(!e.detail&&e.isTrusted)unlock()});
+const block=e=>{if(locked&&e.cancelable)e.preventDefault()};
+for(const x of['touchstart','touchmove','touchend','wheel','contextmenu','dblclick','selectstart','dragstart'])document.addEventListener(x,block,{passive:false,capture:true});
+for(const x of['gesturestart','gesturechange'])document.addEventListener(x,e=>e.preventDefault(),{passive:false});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('keydown',e=>{
+ if(locked){if(!(U===document.activeElement&&/Enter| /.test(e.key))&&e.key!=='Tab')e.preventDefault();return}
+ if(!$('menu').hidden){if(e.key==='Escape')menu(false);return}
+ if(e.target.id==='zoom')return;
+ if(e.key==='ArrowLeft')slide(-1,-1);if(e.key==='ArrowRight')slide(1,1)});
+addEventListener('resize',()=>{if(frozen)return;W=innerWidth;H=innerHeight;draw();place()});
+
+/* Menü */
+const X='<i>'+ic('muell')+'</i>';
+const paint=()=>{const L=list();$('note').textContent=!own.length?'Hier wohnen deine Bilder! Drei Beispiele habe ich dir gemalt. Sie machen Platz, sobald du eigene hochlädst.':saved?'Welches malen wir? Tipp eins an! Die Bilder bleiben nur auf diesem Gerät.':'Dieser Browser speichert nichts dauerhaft. Die Bilder sind weg, sobald du die Seite schließt.';
+ $('grid').replaceChildren(...L.map((m,n)=>{const li=document.createElement('li'),b=document.createElement('button'),im=new Image(),c=document.createElement('div');
+  b.className='pick';b.setAttribute('aria-current',n===i);b.setAttribute('aria-label',m.name+' auswählen');im.src=m.url;im.alt='';b.append(im);b.onclick=()=>{show(n);menu(false)};
+  c.className='cap';c.textContent=m.name;li.append(b,c);
+  if(!m.demo){const d=document.createElement('button');d.className='del';d.innerHTML=X;d.setAttribute('aria-label',m.name+' löschen');d.onclick=()=>del(m);li.append(d)}
+  return li}))};
+const menu=o=>{$('menu').hidden=!o;if(!o){hush();if(step>=0)tour(step===2?3:step)}if(o){$('toast').hidden=true;paint();say($('note').textContent);$('close').focus({preventScroll:true})}};
+const del=async m=>{const n=own.indexOf(m),c=cur();if(n<0)return;own.splice(n,1);clearTimeout(sv);
+ await show(m===c?Math.min(n,list().length-1):Math.max(0,own.indexOf(c)));paint();
+ try{await run('readwrite',s=>s.delete(m.id))}catch(e){}
+ toast('Bild gelöscht',async()=>{own.splice(n,0,m);await put(m);await show(n);paint()},6000)};
+$('open').onclick=()=>menu(true);$('close').onclick=()=>menu(false);
+$('add').onclick=()=>$('file').click();
+
+/* Hochladen: sehr große Fotos werden auf 3000 px verkleinert */
+const load=async f=>{const url=URL.createObjectURL(f),im=new Image();im.src=url;try{await im.decode()}catch(e){URL.revokeObjectURL(url);return null}
+ let w=im.naturalWidth||1000,h=im.naturalHeight||1000,blob=f,u=url;const q=3000/Math.max(w,h);
+ if(q<1){const c=document.createElement('canvas');c.width=w=Math.round(w*q);c.height=h=Math.round(h*q);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(b){blob=b;URL.revokeObjectURL(url);u=URL.createObjectURL(b)}else{w=im.naturalWidth;h=im.naturalHeight}}
+ return{id:Date.now().toString(36).padStart(9,'0')+Math.random().toString(36).slice(2,8),name:f.name.replace(/\.[^.]+$/,'')||'Bild',blob,url:u,w,h,t:{k:1,x:0,y:0,r:0,f:0,c:0,a:1}}};
+const take=async files=>{files=[...files];if(!files.length)return;const first=own.length;let bad=0;$('add').disabled=true;
+ for(const[n,f]of files.entries()){$('note').textContent=`Lade Bild ${n+1} von ${files.length} …`;const m=await load(f);if(!m){bad++;continue}own.push(m);await put(m)}
+ $('add').disabled=false;
+ if(own.length>first){await show(first)}
+ paint();if(own.length===first+1)menu(false);else if(own.length>first)say($('note').textContent);
+ if(bad)toast(bad===1?'Eine Datei ließ sich nicht als Bild öffnen. Nimm am besten JPG oder PNG.':'Ein paar Dateien ließen sich nicht als Bild öffnen. Nimm am besten JPG oder PNG.')};
+$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await take(f)};
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(!locked)take(e.dataTransfer.files)});
+
+(async()=>{let id=null;try{id=localStorage.getItem('abpausen-id')}catch(e){}
+ await show(0);
+ try{const r=await run('readonly',s=>s.getAll());own=[...r.map(m=>({...m,url:URL.createObjectURL(m.blob)})),...own]}catch(e){saved=false}
+ await show(Math.max(0,list().findIndex(m=>m.id===id)));if(!$('menu').hidden)paint();
+ document.fonts?.ready.then(()=>{if(!locked)draw()});
+ let seen=null;try{seen=localStorage.getItem('abpausen-tour')}catch(e){}if(!seen&&!locked&&$('menu').hidden)tour(0)})();
+}
+</script>
+</body>
+</html>
