@@ -245,6 +245,54 @@ details ul{margin:0 0 14px;padding-left:20px}details li{margin-bottom:6px}
     <li>Gegen Systemgesten vom Rand: am iPhone und iPad „Geführter Zugriff“, bei Android „App anpinnen“ einschalten.</li>
   </ul><div id="stimme" hidden><h3>Kritzels Stimme</h3><p>Tippe eine an, um sie anzuhören. Die letzte bleibt gespeichert.</p><div id="stimmen"></div></div></details>
 </section>
+<style>
+#wach{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:#ffffffe0;opacity:0;visibility:hidden;pointer-events:none;overflow:hidden;transition:opacity .25s,visibility .25s}
+#wach.an{opacity:1;visibility:visible}
+#wach.tada{pointer-events:auto}
+#wach>*{grid-area:1/1}
+#wach svg{overflow:visible;stroke:var(--ink);stroke-width:5}
+#gs{position:relative;width:min(64vw,58vh,400px);height:auto}
+#gs .spur{stroke:#ffe48a;stroke-width:10}
+#gs #lauf{stroke:var(--pink);stroke-width:10;stroke-dasharray:1;stroke-dashoffset:1}
+#gs .froh,.tada #gs .muede,.tada #gs .spur,.tada #gs #lauf{display:none}
+.tada #gs .froh{display:block}
+#gs{transition:scale .4s,translate .4s}
+.tada #gs{scale:.64;translate:0 14%}
+.fest #gs{animation:huepf .5s ease-in-out 3}
+#buegel{transform-origin:135px 92px;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.tada #buegel{transform:translateY(-12px) rotate(24deg)}
+@keyframes huepf{50%{transform:translateY(-16px) rotate(4deg)}}
+#wach{grid-template:100%/100%}
+#rb,#maler{--b:min(98vw,1000px,130vh);display:none;position:absolute;left:50%;top:50%;width:var(--b);height:auto;margin:calc(var(--b)*-.36) 0 0 calc(var(--b)/-2)}
+#wach #rb path{stroke-width:21.6;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:1}
+.tada #rb,.tada #maler{display:block}
+#wach #maler svg{stroke-width:3}
+.fest #maler .koerper{animation:huepf .5s ease-in-out 3;transform-origin:60px 120px}
+#staub{position:absolute;left:50%;top:50%;width:min(64vw,58vh,400px);height:auto;translate:-50% -50%;display:none}
+#staub circle{fill:#efeaf6;stroke:none;opacity:0;animation:staub .7s ease-out both}
+.puff #staub{display:block}
+#staub .rand{fill:#9d8db5}
+#wach.puff{background:#fff0;transition:background .5s}
+.puff #gs{opacity:0;animation:weg .16s ease-in}
+@keyframes weg{0%{opacity:1;transform:none}40%{opacity:1;transform:scale(1.08,.9)}100%{opacity:0;transform:scale(.25)}}
+@keyframes staub{0%{transform:scale(.2);opacity:0}18%{opacity:1}50%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.15);opacity:0}}
+#funken{position:relative;width:0;height:0}
+#funken svg{position:absolute;left:-22px;top:-22px;width:44px;height:44px;stroke-width:2.4;opacity:0;animation:funke 1.4s .15s ease-out both}
+@keyframes funke{0%{transform:none;opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(300deg) scale(1.3);opacity:0}}
+</style>
+<div id="wach" aria-hidden="true">
+  <svg id="rb" viewBox="0 0 400 200"><path pathLength="1" d="M21 200a179 179 0 0 1 358 0" style="stroke:#ff6fa5"/><path pathLength="1" d="M42 200a158 158 0 0 1 316 0" style="stroke:#ff9f45"/><path pathLength="1" d="M63 200a137 137 0 0 1 274 0" style="stroke:#ffe066"/><path pathLength="1" d="M84 200a116 116 0 0 1 232 0" style="stroke:#7ddc9f"/><path pathLength="1" d="M105 200a95 95 0 0 1 190 0" style="stroke:#6fd0ff"/><path pathLength="1" d="M126 200a74 74 0 0 1 148 0" style="stroke:#b98cff"/></svg>
+  <svg id="staub" viewBox="-100 -100 200 200"></svg>
+  <div id="funken"></div>
+  <svg id="gs" viewBox="-6 -6 212 212"><circle class="spur" cx="100" cy="100" r="98" fill="#fff"/><circle id="lauf" pathLength="1" cx="100" cy="100" r="98" transform="rotate(-90 100 100)"/>
+    <g id="buegel"><path d="M65 96V66a35 35 0 0 1 70 0v30" stroke-width="19"/><path d="M65 96V66a35 35 0 0 1 70 0v30" style="stroke:#d9d2e6;stroke-width:9"/></g>
+    <rect x="40" y="88" width="120" height="84" rx="28" fill="#ffd43b"/>
+    <g fill="#ff8db8" stroke="none"><ellipse cx="58" cy="143" rx="9" ry="6"/><ellipse cx="142" cy="143" rx="9" ry="6"/></g>
+    <g class="muede"><g class="auge"><ellipse cx="77" cy="121" rx="14" ry="1" fill="#fff"/><circle cx="77" cy="122" r="0" fill="#3a1a5c" stroke="none"/></g><g class="auge"><ellipse cx="123" cy="121" rx="14" ry="1" fill="#fff"/><circle cx="123" cy="122" r="0" fill="#3a1a5c" stroke="none"/></g><path id="mund" d="M90 148Q100 151 110 148"/></g>
+    <g class="froh"><path d="M64 126q13-20 26 0M110 126q13-20 26 0"/><path d="M80 138h40c0 27-40 27-40 0z" fill="#e0296f"/></g>
+  </svg>
+  <svg id="maler" viewBox="0 0 400 200"></svg>
+</div>
 <div id="hand" aria-hidden="true" hidden></div>
 <div id="party" aria-hidden="true"></div>
 <div id="toast" role="status" hidden><div class="uni" aria-hidden="true"></div><span></span><button hidden aria-label="Bild zurückholen"><i data-ic="zurueck"></i></button><button id="again" aria-label="Noch einmal vorlesen"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button></div>
@@ -494,14 +542,45 @@ const lock=async()=>{tour(99);P.clear();drag=0;B.classList.remove('pinch');cur()
 const unlock=()=>{hush();point();locked=frozen=false;clearTimeout(fz);endHold();B.classList.remove('lock');$('shield').hidden=true;$('toast').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
- W=innerWidth;H=innerHeight;draw();save();if(Date.now()-since>20000)party()};
+ W=innerWidth;H=innerHeight;draw();save();party2=Date.now()-since>20000?party:null;tada()};
 $('lock').onclick=lock;
 document.addEventListener('visibilitychange',()=>{if(locked&&!document.hidden)awake()});
 const U=$('unlock'),down=new Set();let hold=null;
-const endHold=()=>{clearTimeout(hold);hold=null;U.classList.remove('hold')};
+/* Großes Schloss in der Mitte: p von 0 (schläft) bis 1 (hellwach) */
+const WA=$('wach');let ra=0,tz,seit=0;
+const wachheit=p=>{const e=Math.max(0,Math.min(1,p-.09*Math.sin(p*Math.PI*6)*(1-p)));
+ $('lauf').style.strokeDashoffset=1-p;
+ WA.querySelectorAll('.auge').forEach(a=>{a.children[0].setAttribute('ry',1+9*e);a.children[1].setAttribute('r',Math.max(0,6.4*e-.6))});
+ $('mund').setAttribute('d',`M${90-7*e} ${148-3*e}Q100 ${151+16*e} ${110+7*e} ${148-3*e}`)};
+const weck=()=>{clearTimeout(tz);WA.className='an';const t0=seit=performance.now(),f=()=>{if(!hold)return;const p=Math.min(1,(performance.now()-t0)/1500);wachheit(p);ra=requestAnimationFrame(f)};wachheit(0);ra=requestAnimationFrame(f)};
+/* Kleine Fanfare, nur wenn der Ton an ist */
+const fanfare=()=>{if(!loud)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const t=ctx.currentTime+.03;
+ for(const[f,a,d]of[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.4,.8],[784,.4,.8],[659,.4,.8]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(.13,t+a+.02);g.gain.exponentialRampToValueAtTime(.001,t+a+d);o.connect(g).connect(ctx.destination);o.start(t+a);o.stop(t+a+d+.05)}}catch(e){}};
+/* Kritzel mit Pinsel statt Buntstift, Pinselspitze bei (120,26) */
+const PINSEL='<path d="M92 100l15-43 8 3-15 43z" fill="#c9803f"/><path d="M105 58l4-12 11 4-4 12z" fill="#d9d2e6"/><path d="M108 46c-3-9 3-15 13-23 4 12 4 21 0 28z" fill="#8238ec"/><path d="M112 47c-1-7 3-13 8-20 2 9 2 16-1 23z" fill="#ff6fa5" stroke="none"/>';
+$('maler').innerHTML='<svg id="kz" width="118" height="118" viewBox="0 0 120 120"><g class="koerper">'+UNI.replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/(<g class="arm">)<path.*?\/><path.*?\/><path.*?\/>/,'$1'+PINSEL)+'</g></svg>';
+const RB=[...$('rb').children],MALT=1700,FEST=1700;let party2=null;
+const spitze=(x,y)=>{$('kz').setAttribute('x',x-118);$('kz').setAttribute('y',y-25.6)};
+/* Der Bogen folgt dem Pinsel, der dabei quer über alle Farben streicht */
+const male=q=>{const w=Math.PI*(1-q),r=126+44*Math.sin(q*Math.PI*11);spitze(200+r*Math.cos(w),200-r*Math.sin(w));
+ RB.forEach((b,n)=>{const v=q>=1?1:q<=0?0:Math.max(0,q-.012-.016*Math.abs(Math.sin(q*40+n*1.7)));b.style.strokeDashoffset=1-v})};
+const ende=()=>{if(!WA.classList.contains('tada'))return;cancelAnimationFrame(ra);clearTimeout(tz);WA.classList.remove('an');tz=setTimeout(()=>{WA.className='';$('funken').textContent='';male(0)},280);const f=party2;party2=null;if(f&&!locked)f()};
+const tada=()=>{cancelAnimationFrame(ra);clearTimeout(tz);wachheit(1);$('funken').textContent='';male(0);WA.className='an tada';
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){male(1);spitze(405,120);fest();return}
+ const t0=performance.now()+250,f=()=>{const t=(performance.now()-t0)/MALT;if(t<1){const q=Math.max(0,t);male(q<.5?2*q*q*.6+q*.4:1-(2*(1-q)*(1-q)*.6+(1-q)*.4));ra=requestAnimationFrame(f);return}
+  male(1);if(!WA.classList.contains('fest'))fest();const u=Math.min(1,(performance.now()-t0-MALT)/300),o=1-(1-u)**2,x=200+126,y=200;spitze(x+79*o,y-80*o);if(u<1)ra=requestAnimationFrame(f)};ra=requestAnimationFrame(f)};
+/* Antippen überspringt die Feier */
+WA.addEventListener('pointerdown',ende);
+const fest=()=>{const c=['#e0296f','#ffd43b','#1b74dc','#2fb865','#8238ec','#ff8a3d'],q=Math.max(W,H)*.48;
+ $('funken').innerHTML=Array.from({length:16},(_,n)=>{const a=n/16*Math.PI*2,d=q*(n%2?1:.72);return `<svg viewBox="-12 -12 24 24" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px"><g fill="${c[n%6]}">${stern('translate(0 0)')}</g></svg>`}).join('');
+ WA.classList.add('fest');fanfare();clearTimeout(tz);tz=setTimeout(ende,FEST)};
+/* Zu früh losgelassen: Das Schloss verpufft */
+$('staub').innerHTML=[4,0].map(k=>Array.from({length:11},(_,n)=>{const a=n/10*Math.PI*2,m=n===10?0:1;return `<circle class="${k?'rand':''}" cx="${m*Math.round(Math.cos(a)*30)}" cy="${m*Math.round(Math.sin(a)*24)}" r="${(m?18+n%3*6:34)+k}" style="--x:${m*Math.round(Math.cos(a)*(46+n%2*16))}px;--y:${m*Math.round(Math.sin(a)*(40+n%2*14))-10}px"/>`}).join('')).join('');
+const endHold=()=>{const lief=hold;clearTimeout(hold);hold=null;U.classList.remove('hold');if(!lief)return;cancelAnimationFrame(ra);
+ clearTimeout(tz);if(performance.now()-seit<180){WA.className='';return}WA.className='an puff';tz=setTimeout(()=>WA.className='',720)};
 /* Handballen auf dem Display bricht das Entsperren ab: nur ein einzelner Finger zählt */
 $('shield').addEventListener('pointerdown',e=>{e.preventDefault();down.add(e.pointerId);
- if(down.size===1&&U.contains(e.target)){U.classList.add('hold');hold=setTimeout(()=>{down.clear();unlock()},1500)}else endHold()});
+ if(down.size===1&&U.contains(e.target)){U.classList.add('hold');hold=setTimeout(()=>{down.clear();unlock()},1500);weck()}else endHold()});
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{down.delete(e.pointerId);endHold()});
 addEventListener('pointermove',e=>{if(!hold)return;const r=U.getBoundingClientRect();if(e.clientX<r.left-20||e.clientX>r.right+20||e.clientY<r.top-20||e.clientY>r.bottom+20)endHold()});
 U.addEventListener('click',e=>{if(!e.detail&&e.isTrusted)unlock()});

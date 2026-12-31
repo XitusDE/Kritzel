@@ -37,7 +37,7 @@ Hier die Adresse: https://xitusde.github.io/Kritzel/
 3. Wischen, bis das richtige Bild da ist, und die Größe einstellen.
 4. „Sperren und abpausen“ antippen.
 5. Papier auflegen und mit wenig Druck nachzeichnen.
-6. Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten.
+6. Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten, bis es ganz wach ist.
 
 **Tipps für die Großen**
 
@@ -62,7 +62,7 @@ Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt.
 | `fredoka-*.woff2` | Schriftart Fredoka |
 | `icon-*.png` | App-Symbole |
 
-**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-5` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
+**Änderungen veröffentlichen:** Nach jeder Änderung in `sw.js` die Nummer in `abpausen-6` um eins erhöhen. Sonst zeigen Geräte, auf denen die App schon installiert ist, weiter die alte Fassung.
 
 **Aufnahmen austauschen:** Eine Datei mit derselben Nummer hochladen. Welcher Satz zu welcher Nummer gehört, steht in `index.html` in der Liste `SATZ`. Fehlt eine Aufnahme, spricht die deutsche Stimme des Geräts, falls eine vorhanden ist.
 
