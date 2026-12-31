@@ -244,6 +244,7 @@ details ul{margin:0 0 14px;padding-left:20px}details li{margin-bottom:6px}
     <li>Solange ein Finger auf dem Bild liegt, werden die Leisten durchsichtig.</li>
     <li>Zwei Finger auf dem Bild: Größe ändern und verschieben. Am Computer: Mausrad und Umschalttaste + Ziehen.</li>
     <li>Sperren, Papier auflegen und nachzeichnen. Weich aufdrücken schont das Display.</li>
+    <li>Kritzels Erklärung nach dem Sperren endet, sobald du irgendwo auf den Bildschirm tippst.</li>
     <li>Zum Entsperren das Schloss oben rechts 1,5 Sekunden halten.</li>
     <li>Einhorn Kritzel antippen: Es verrät einen Tipp.</li>
     <li>Der Lautsprecher oben schaltet das Vorlesen an und aus.</li>
@@ -566,13 +567,13 @@ const LOB=['Super gemacht!','Wow, das ist einhornstark!','Das muss an den Kühls
 const party=()=>{const c=['#e0296f','#ffd43b','#1b74dc','#0f8a4b','#8238ec','#ff8a3d'];$('party').replaceChildren(...Array.from({length:36},(_,j)=>{const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${c[j%6]};animation-delay:${Math.random()*.6}s`;return e}));const u=document.createElement('div');u.className='uni';u.innerHTML=UNI;$('party').append(u);setTimeout(()=>$('party').replaceChildren(),2600);unhint();toast(LOB[lob++%LOB.length])};
 const awake=async()=>{try{wake=await navigator.wakeLock.request('screen');return true}catch(e){return false}};
 const lock=async()=>{tour(99);P.clear();drag=0;B.classList.remove('pinch');draw();
- locked=true;frozen=false;sanft();draw();since=Date.now();B.classList.add('lock');$('shield').hidden=false;
+ locked=true;frozen=false;still=false;sanft();draw();since=Date.now();B.classList.add('lock');$('shield').hidden=false;
  toast('Pssst, das Bild schläft jetzt! Papier drauf und los. Zum Aufwecken das Schloss oben gedrückt halten.');
  point('unlock','halt');
  const w=awake();
  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock(screen.orientation.type)}catch(e){}
  ruhig=performance.now();clearTimeout(fz);fz=setTimeout(function w(){if(!locked)return;if(performance.now()-ruhig<900){fz=setTimeout(w,150);return}mass();draw();frozen=true},900);
- if(!await w&&locked)toast('Papier drauf und los! Zum Aufwecken das Schloss oben gedrückt halten. Tipp für die Großen: Die automatische Displaysperre am Gerät länger einstellen, hier geht das Display sonst von selbst aus.',null,8000,false)};
+ if(!await w&&locked&&!still)toast('Papier drauf und los! Zum Aufwecken das Schloss oben gedrückt halten. Tipp für die Großen: Die automatische Displaysperre am Gerät länger einstellen, hier geht das Display sonst von selbst aus.',null,8000,false)};
 const unlock=()=>{hush();point();sanft();locked=frozen=false;clearTimeout(fz);endHold();B.classList.remove('lock');$('shield').hidden=true;$('toast').hidden=true;
  if(wake){wake.release().catch(()=>{});wake=null}
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -613,7 +614,10 @@ $('staub').innerHTML=[4,0].map(k=>Array.from({length:11},(_,n)=>{const a=n/10*Ma
 const endHold=()=>{const lief=hold;clearTimeout(hold);hold=null;U.classList.remove('hold');if(!lief)return;cancelAnimationFrame(ra);
  clearTimeout(tz);if(performance.now()-seit<180){WA.className='';return}WA.className='an puff';tz=setTimeout(()=>WA.className='',720)};
 /* Handballen auf dem Display bricht das Entsperren ab: nur ein einzelner Finger zählt */
-$('shield').addEventListener('pointerdown',e=>{e.preventDefault();down.add(e.pointerId);
+/* Jede Berührung beendet Kritzels Erklärung sofort, Ton und Text */
+let still=false;
+const genug=()=>{still=true;hush();clearTimeout(tt);$('toast').hidden=true;point()};
+$('shield').addEventListener('pointerdown',e=>{e.preventDefault();genug();down.add(e.pointerId);
  if(down.size===1&&U.contains(e.target)){U.classList.add('hold');hold=setTimeout(()=>{down.clear();unlock()},1500);weck()}else endHold()});
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{down.delete(e.pointerId);endHold()});
 addEventListener('pointermove',e=>{if(!hold)return;const r=U.getBoundingClientRect();if(e.clientX<r.left-20||e.clientX>r.right+20||e.clientY<r.top-20||e.clientY>r.bottom+20)endHold()});
