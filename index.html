@@ -566,9 +566,9 @@ const point=(id,how)=>{zeig=id?[id,how]:null;place()};
 const COMIC=[['plusbild','Zuerst holst du dir ein Bild. Drück auf den großen rosa Knopf mit dem Plus.'],['wisch','Dann wischst du, bis dein Lieblingsbild da ist.'],['schloss','Jetzt drückst du auf das Schloss. Dann schläft das Bild und wackelt nicht mehr.'],['malen','Papier drauflegen und mit dem Stift alles nachmalen!']];
 $('comic').innerHTML=COMIC.map(([n,t])=>`<button aria-label="${t}"><i>${ic(n)}</i></button>`).join('');
 [...$('comic').children].forEach((b,n)=>b.onclick=()=>{[...$('comic').children].forEach(e=>e.classList.toggle('an',e===b));$('note').textContent=COMIC[n][1];say(COMIC[n][1]);clearTimeout(b.t);b.t=setTimeout(function w(){if(busy)b.t=setTimeout(w,300);else b.classList.remove('an')},2500)});
-/* Werkzeuge sagen beim ersten Mal, was sie tun */
+/* Kleine Sprüche bei jedem Druck auf ein Werkzeug; in der Führung nur als Ton */
 const WORT={fit:'Passt genau!',rot:'Huiii, ich drehe das Bild!',flip:'Andersrum, wie im Spiegel!',kraft:'Jetzt sind die Linien dicker zu sehen!'};
-for(const id in WORT)$(id).addEventListener('click',()=>{did(id);if(step<0&&WORT[id]){toast(WORT[id],null,2500);hop()}WORT[id]=''});
+for(const id in WORT)$(id).addEventListener('click',()=>{did(id);if(id==='kraft'&&!cur().t.c){if(step<0){hush();$('toast').hidden=true}return}if(step<0)toast(WORT[id],null,2500);else say(WORT[id]);hop()});
 const unhint=()=>{point();document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))};
 let au;
 const tour=n=>{unhint();clearTimeout(au);step=n;const q=TOUR[n];B.classList.toggle('fuehrung',!!q&&n<TOUR.length-1);if(!q){step=-1;$('toast').hidden=true;try{localStorage.setItem('abpausen-tour2','1')}catch(e){}return}
