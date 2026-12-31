@@ -4,6 +4,8 @@ Eine Leuchttisch-App für Kinder: Bild aussuchen, Bildschirm sperren, Papier dra
 
 Die App läuft im Browser, lässt sich auf den Home-Bildschirm legen und funktioniert nach dem ersten Start auch offline.
 
+Hier die Adresse: https://xitusde.github.io/Kritzel/
+
 ## Was die App kann
 
 - **Mehrere Bilder laden** und im Menü eines auswählen
