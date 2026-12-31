@@ -470,7 +470,7 @@ let wahl='';try{wahl=localStorage.getItem('abpausen-stimme2')||''}catch(e){}
 const deVoice=()=>deAll().find(v=>'d:'+v.voiceURI===wahl)||frau()||deAll()[0];
 /* Standard ist Claude 2 (glassy), ohne Claude die Frauenstimme des Geräts */
 const claudeVoice=()=>!tts?null:wahl[0]==='c'?wahl.slice(2):deAll().some(v=>'d:'+v.voiceURI===wahl)?null:'glassy';
-/* Eigene Aufnahmen: Dateien 01.mp3 bis 32.mp3 (oder .m4a) neben dieser Seite. Fehlt eine, spricht die Stimme des Geräts. */
+/* Eigene Aufnahmen: Dateien 01.mp3 bis 45.mp3 (oder .m4a) neben dieser Seite. Fehlt eine, spricht die Stimme des Geräts. */
 const SATZ=[
 "Hallo, ich bin Kritzel! Wisch mal übers Bild, dann kommt ein anderes.",
 "Juhu! Schieb den rosa Punkt! Damit machst du das Bild größer oder kleiner.",
@@ -503,7 +503,20 @@ const SATZ=[
 "Bild gelöscht",
 "Dieser Browser speichert nichts dauerhaft. Die Bilder sind weg, sobald du die Seite schließt.",
 "Eine Datei ließ sich nicht als Bild öffnen. Nimm am besten JPG oder PNG.",
-"Ein paar Dateien ließen sich nicht als Bild öffnen. Nimm am besten JPG oder PNG."
+"Ein paar Dateien ließen sich nicht als Bild öffnen. Nimm am besten JPG oder PNG.",
+"Huch, jetzt steht ja alles Kopf!",
+"Karussell fahren! Noch eine Runde!",
+"Uiuiui, mir dreht sich schon das Horn!",
+"Spieglein, Spieglein an der Wand!",
+"Simsalabim, andersrum!",
+"Hoppla, wo ist denn jetzt links?",
+"Zack, sitzt wie angegossen!",
+"Schwups, wieder schön in der Mitte!",
+"Aha! Jetzt sehe sogar ich alles!",
+"Schau mal, wie kräftig die Linien sind!",
+"Wow, ist das schön geworden!",
+"Dafür gibt es einen Extra-Regenbogen!",
+"Zeig das mal allen!"
 ];
 const lade={};let ctx=null,quelle=null,eigene=false;
 const klang=n=>lade[n]||(lade[n]=(async()=>{for(const e of['mp3','m4a'])try{const q=await fetch(n+'.'+e);if(q.ok)return await q.arrayBuffer()}catch(x){}return null})());
@@ -567,8 +580,11 @@ const COMIC=[['plusbild','Zuerst holst du dir ein Bild. Drück auf den großen r
 $('comic').innerHTML=COMIC.map(([n,t])=>`<button aria-label="${t}"><i>${ic(n)}</i></button>`).join('');
 [...$('comic').children].forEach((b,n)=>b.onclick=()=>{[...$('comic').children].forEach(e=>e.classList.toggle('an',e===b));$('note').textContent=COMIC[n][1];say(COMIC[n][1]);clearTimeout(b.t);b.t=setTimeout(function w(){if(busy)b.t=setTimeout(w,300);else b.classList.remove('an')},2500)});
 /* Kleine Sprüche bei jedem Druck auf ein Werkzeug; in der Führung nur als Ton */
-const WORT={fit:'Passt genau!',rot:'Huiii, ich drehe das Bild!',flip:'Andersrum, wie im Spiegel!',kraft:'Jetzt sind die Linien dicker zu sehen!'};
-for(const id in WORT)$(id).addEventListener('click',()=>{did(id);if(id==='kraft'&&!cur().t.c){if(step<0){hush();$('toast').hidden=true}return}if(step<0)toast(WORT[id],null,2500);else say(WORT[id]);hop()});
+const WORT={fit:['Passt genau!',"Zack, sitzt wie angegossen!", "Schwups, wieder schön in der Mitte!"],rot:['Huiii, ich drehe das Bild!',"Karussell fahren! Noch eine Runde!", "Uiuiui, mir dreht sich schon das Horn!"],flip:['Andersrum, wie im Spiegel!',"Spieglein, Spieglein an der Wand!", "Simsalabim, andersrum!", "Hoppla, wo ist denn jetzt links?"],kraft:['Jetzt sind die Linien dicker zu sehen!',"Aha! Jetzt sehe sogar ich alles!", "Schau mal, wie kräftig die Linien sind!"]};
+const KOPF="Huch, jetzt steht ja alles Kopf!";
+/* Zufällig, aber jeder Spruch einmal, bevor sich einer wiederholt, und nie zweimal derselbe hintereinander */
+const topf=new Map(),ziehe=L=>{let t=topf.get(L);if(!t)topf.set(L,t={rest:[],alt:''});if(!t.rest.length)t.rest=[...L];const w=t.rest.filter(x=>x!==t.alt),x=w[Math.floor(Math.random()*w.length)];t.rest.splice(t.rest.indexOf(x),1);return t.alt=x};
+for(const id in WORT)$(id).addEventListener('click',()=>{did(id);if(id==='kraft'&&!cur().t.c){if(step<0){hush();$('toast').hidden=true}return}const w=id==='rot'&&cur().t.r===180&&Math.random()<.7?KOPF:ziehe(WORT[id]);if(step<0)toast(w,null,2500);else say(w);hop()});
 const unhint=()=>{point();document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))};
 let au;
 const tour=n=>{unhint();clearTimeout(au);step=n;const q=TOUR[n];B.classList.toggle('fuehrung',!!q&&n<TOUR.length-1);if(!q){step=-1;$('toast').hidden=true;try{localStorage.setItem('abpausen-tour2','1')}catch(e){}return}
@@ -588,8 +604,8 @@ $('guide').onclick=()=>{if(step>=0){tour(step+1);return}toast(TIPS[tip++%TIPS.le
 let gl;const sanft=()=>{pic.classList.add('sanft');clearTimeout(gl);gl=setTimeout(()=>pic.classList.remove('sanft'),600)};
 let wake=null,fz,since=0;
 /* Konfetti, wenn mindestens 20 Sekunden abgepaust wurde */
-const LOB=['Super gemacht!','Wow, das ist einhornstark!','Das muss an den Kühlschrank!','Du malst ja besser als ich!'];let lob=Math.floor(Math.random()*4);
-const party=()=>{const c=['#e0296f','#ffd43b','#1b74dc','#0f8a4b','#8238ec','#ff8a3d'];$('party').replaceChildren(...Array.from({length:36},(_,j)=>{const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${c[j%6]};animation-delay:${Math.random()*.6}s`;return e}));const u=document.createElement('div');u.className='uni';u.innerHTML=UNI;$('party').append(u);setTimeout(()=>$('party').replaceChildren(),2600);unhint();toast(LOB[lob++%LOB.length])};
+const LOB=['Super gemacht!','Wow, das ist einhornstark!','Das muss an den Kühlschrank!','Du malst ja besser als ich!',"Wow, ist das schön geworden!", "Dafür gibt es einen Extra-Regenbogen!", "Zeig das mal allen!"];
+const party=()=>{const c=['#e0296f','#ffd43b','#1b74dc','#0f8a4b','#8238ec','#ff8a3d'];$('party').replaceChildren(...Array.from({length:36},(_,j)=>{const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${c[j%6]};animation-delay:${Math.random()*.6}s`;return e}));const u=document.createElement('div');u.className='uni';u.innerHTML=UNI;$('party').append(u);setTimeout(()=>$('party').replaceChildren(),2600);unhint();toast(ziehe(LOB))};
 const awake=async()=>{try{wake=await navigator.wakeLock.request('screen');return true}catch(e){return false}};
 const lock=async()=>{tour(99);P.clear();drag=0;B.classList.remove('pinch');draw();
  locked=true;frozen=false;still=false;sanft();draw();since=Date.now();B.classList.add('lock');$('shield').hidden=false;

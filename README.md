@@ -61,7 +61,7 @@ Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt.
 | `index.html` | Die komplette App |
 | `sw.js` | Service Worker, speichert alles für die Offline-Nutzung |
 | `manifest.webmanifest` | Name, Farben und Symbole für den Home-Bildschirm |
-| `01.mp3` bis `29.mp3` | Kritzels Sätze |
+| `01.mp3` bis `45.mp3` | Kritzels Sätze und Sprüche (30 bis 32 sind nicht aufgenommen) |
 | `fredoka-*.woff2` | Schriftart Fredoka |
 | `icon-*.png` | App-Symbole |
 
