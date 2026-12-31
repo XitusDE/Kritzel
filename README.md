@@ -15,6 +15,7 @@ Hier die Adresse: https://xitusde.github.io/Kritzel/
 - **Automatisch einpassen:** Die App erkennt die äußersten Linien des Motivs und setzt es mittig auf den Bildschirm, auf Tablets mit rund 1,5 cm Rand
 - **Bildschirm sperren**, damit beim Abpausen nichts verrutscht
 - **Gemalte Symbole** und eine zeigende Hand statt langer Texte
+- **Geführte Erklärung** aller Funktionen beim ersten Start, später jederzeit über das Fragezeichen auf der Startseite oder im Bilder-Menü
 - **Vorgelesene Hinweise**, die sich abschalten lassen
 - **Lob und Konfetti** nach dem Abpausen
 
